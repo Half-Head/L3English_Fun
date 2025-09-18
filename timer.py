@@ -11,28 +11,39 @@ def Timer(hours, minutes, chat_id):
     offset = datetime.timezone(datetime.timedelta(hours=3))
     target_minutes = int(hours) * 60 + int(minutes)
 
+    now = datetime.datetime.now(offset)
+    current_minutes = now.hour * 60 + now.minute
+    left = target_minutes - current_minutes
 
-    def run():
-        while True:
+    seconds = now.second
+
+    time.sleep(60 - seconds)
+    prev_left = 0
+
+    # def run():
+    while True:
+            
             now = datetime.datetime.now(offset)
             current_minutes = now.hour * 60 + now.minute
             left = target_minutes - current_minutes
 
             if left <= 0:
                 bot.send_message(chat_id, 'ВСЕ!! СВОБОДА!!! УРААААААААА')
-                break
+                return
+            
+            if left <= 5:
+                if  prev_left != left:
+                    bot.send_message(chat_id, f'Осталось {left} минут')
+                    prev_left = left
 
-            bot.send_message(chat_id, f'Осталось {left} минут')
+            if (left % 5 == 0) and (prev_left != left):
+                bot.send_message(chat_id, f'Осталось {left} минут')
+                prev_left = left
 
-            # if left > 5:
-            #     if left % 5 == 0:
-            #         time.sleep(60 * 5) 
-            #     else:
-            #         time.sleep(60 * 5 - left % 5)
-            # else:
-            time.sleep(60)      
 
-    threading.Thread(target=run, daemon=True).start()
+            
+
+    # threading.Thread(target=run, daemon=True).start()
 
 
 @bot.message_handler(content_types=['text'])
